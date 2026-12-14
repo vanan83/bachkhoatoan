@@ -1,7 +1,7 @@
 /* PVA Bách khoa Toán học — giao diện: trang chủ, chuyên đề, lớp, trang kiến thức, công cụ, tìm kiếm, đã lưu. */
 (function () {
   'use strict';
-  const VERSION = '2026.12.14.4';
+  const VERSION = '2026.12.14.5';
   // VERSION_NOTE: bản đầu — 14 chuyên đề, mục kiến thức theo SGK Kết nối tri thức 6–12, 26 bảng tra, 14 công cụ tương tác.
   const $ = (s, g = document) => g.querySelector(s), $$ = (s, g = document) => [...g.querySelectorAll(s)];
   const esc = BK.esc;
@@ -381,7 +381,7 @@
   // ------------------------------------------------------------------ chạy offline + tự cập nhật
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const coSan = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.register('sw.js').then((r) => {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => {
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); });
       setInterval(() => r.update().catch(() => {}), 30 * 60 * 1000);
     }).catch(() => {});
