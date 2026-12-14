@@ -88,8 +88,12 @@
       const ct = m.phan.find((s) => s.loai === 'ct');
       const d0 = ct && ct.dong.find((d) => d.trim() && !d.startsWith('>'));
       m.ct0 = d0 ? (d0.includes('::') ? d0.split('::').slice(1).join('::').trim() : d0.trim()) : '';
-      const dn = m.phan.find((s) => s.loai === 'dn' || s.loai === 'khac');
-      m.tom = dn ? tomTat(dn.dong.join(' ')) : '';
+      // tóm tắt cho thẻ: Khái niệm → Tính chất / Phương pháp / Ghi nhớ… → câu hỏi ví dụ đầu tiên
+      const chu = (s) => s.dong.map((l) => l.trim()).filter((l) => l && !/^(gen:|\||>)/.test(l)).map((l) => { l = l.replace(/^[-•]\s*/, ''); return /[.;:!?…)]$/.test(l.replace(/[*$\s]+$/, '')) ? l : l + '.'; }).slice(0, 3).join(' ');
+      let tom = '';
+      for (const k of ['dn', 'khac', 'tc', 'dang', 'nho', 'bc', 'ud', 'loi']) { const sec = m.phan.find((s) => s.loai === k); if (sec && (tom = chu(sec))) break; }
+      if (!tom) { const vd = m.phan.find((s) => s.loai === 'vd'); const q = vd && vd.dong.find((l) => l.startsWith('?')); if (q) tom = 'Ví dụ: ' + q.replace(/^\?\s*/, ''); }
+      m.tom = tom ? tomTat(tom) : '';
       m.chu = boDau([m.ma, m.ten, m.tk, m.en, m.nhom].join(' '));
       m.noi = boDau(m.phan.filter((s) => s.loai !== 'lq').map((s) => s.tieu + ' ' + s.dong.join(' ')).join(' ').replace(/\\[a-zA-Z]+/g, ' '));
     });

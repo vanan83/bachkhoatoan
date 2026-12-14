@@ -1,7 +1,7 @@
 /* PVA Bách khoa Toán học — giao diện: trang chủ, chuyên đề, lớp, trang kiến thức, công cụ, tìm kiếm, đã lưu. */
 (function () {
   'use strict';
-  const VERSION = '2026.12.14.8';
+  const VERSION = '2026.12.14.9';
   // VERSION_NOTE: bản đầu — 14 chuyên đề, mục kiến thức theo SGK Kết nối tri thức 6–12, 26 bảng tra, 14 công cụ tương tác.
   const $ = (s, g = document) => g.querySelector(s), $$ = (s, g = document) => [...g.querySelectorAll(s)];
   const esc = BK.esc;
@@ -92,7 +92,7 @@
     return `<a class="the-muc${nho ? ' nho' : ''}" href="#/m/${m.ma}" style="${cdMau(c)}">
       <div class="tm-dau"><span class="ma">${m.ma}</span>${lopChip(m)}${mucChip(m)}${m.thi ? '<span class="chip-thi">Hay thi</span>' : ''}${S.fav.includes(m.ma) ? '<span class="sao-on">★</span>' : ''}</div>
       <b>${esc(m.ten)}</b>
-      ${!nho && m.ct0 && m.ct0.length < 90 && !/\\text/.test(m.ct0) ? `<div class="tm-ct">${BK.tex(m.ct0)}</div>` : !nho && m.tom ? `<p>${BK.dong(m.tom)}</p>` : ''}
+      ${!nho && m.ct0 && m.ct0.length < 90 && !/\\text/.test(m.ct0) ? `<div class="tm-ct" data-ma="${m.ma}">${BK.tex(m.ct0)}</div>` : !nho && m.tom ? `<p>${BK.dong(m.tom)}</p>` : ''}
     </a>`;
   }
 
@@ -401,7 +401,19 @@
     const r = !a ? 'home' : a === 'm' ? 'cd/' + (BK.theoMa[b] || {}).cd : a === 'cong-cu' ? 'cong-cu' : a === 'hay-thi' ? 'hay-thi' : h;
     $$('#nav a, #duoi a').forEach((x) => x.classList.toggle('on', x.dataset.r === r));
     window.scrollTo(0, 0);
+    suaThe();
   }
+
+  // Thẻ mục: công thức rộng hơn thẻ thì thay bằng đoạn tóm tắt (tránh bị cắt cụt)
+  function suaThe() {
+    const lam = () => $$('.tm-ct[data-ma]').forEach((el) => {
+      if (el.scrollWidth <= el.clientWidth + 2) return;
+      const m = BK.theoMa[el.dataset.ma]; if (!m || !m.tom) return;
+      const p = document.createElement('p'); p.innerHTML = BK.dong(m.tom); el.replaceWith(p);
+    });
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(lam));
+  }
+  window.addEventListener('resize', () => { clearTimeout(suaThe.h); suaThe.h = setTimeout(suaThe, 200); });
 
   // ------------------------------------------------------------------ khởi động
   dungKhung();
